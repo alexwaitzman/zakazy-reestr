@@ -65,6 +65,37 @@ claude.ai/code → выбрать репозиторий заказа → дат
 доступ ко всем репозиториям: github.com → Settings → Applications → Installed GitHub Apps → Claude → Configure →
 **All repositories**.
 
+## Кнопка «Создать заказ» в CRM
+
+В карточке клиента (CRM → заявка) есть блок «Заказ в работу». Нажимаете «Создать заказ»,
+проверяете имя папки, задачу, сумму, срок и кто ведёт, жмёте «Создать на GitHub».
+CRM сама создаёт приватный репозиторий из шаблона, заполняет в нём `CLAUDE.md`
+(клиент, контакт, задача, сумма, откуда пришёл), добавляет строку в `orders.md`,
+переводит заявку в «Клиент» и пишет в историю ссылку на репозиторий.
+Повторно по той же заявке заказ не создаётся.
+
+На Маках папка появится после `3_Обновить_всё.command` (или попросите Claude «обнови заказы»).
+В облачном Claude Code (claude.ai/code) новый репозиторий виден сразу.
+
+### Один раз: ключ GitHub для CRM (≈5 минут, вписываете сами)
+
+1. github.com → ваш аватар → Settings → Developer settings → Personal access tokens →
+   **Fine-grained tokens** → Generate new token.
+2. Token name: `crm-zakazy`. Expiration: 1 year (поставьте напоминание продлить).
+3. Resource owner: `alexwaitzman`. Repository access: **All repositories**
+   (новый репозиторий появляется уже после выдачи токена, поэтому «выбранные» не подходят).
+4. Repository permissions: **Administration: Read and write**, **Contents: Read and write**.
+   Остальное не трогаем. ([что требует GitHub для создания из шаблона](https://docs.github.com/en/rest/repos/repos#create-a-repository-using-a-template))
+5. Generate token и скопируйте значение (оно показывается один раз).
+6. Cloudflare → Workers & Pages → проект clickster → Settings → Variables and Secrets →
+   Add: имя `GITHUB_TOKEN`, тип **Secret**, значение токена → Save. Сделайте это для Production.
+7. Секрет подхватывается следующей сборкой сайта. Если кнопка всё ещё пишет про токен,
+   попросите меня сделать пустую правку сайта, и сборка пройдёт заново.
+
+Токен никому не показывайте и в чат не вставляйте. Он умеет создавать и править ваши
+репозитории, поэтому храните его только в Cloudflare. Если токен утёк, отзовите его
+на той же странице GitHub и создайте новый.
+
 ## 5. Правила, чтобы не было конфликтов
 
 - **Один заказ ведёт один человек** (колонка «Ведёт» в `orders.md`). Второй может читать
