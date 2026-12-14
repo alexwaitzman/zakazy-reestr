@@ -6,7 +6,7 @@ TEMPLATE="zakaz-shablon"
 REESTR="$BASE/zakazy-reestr"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-pauza() { echo; read -r -p "Нажмите Enter, чтобы закрыть окно…" _; }
+pauza() { echo; echo "Нажмите Enter, чтобы закрыть окно…"; read -r _; }
 
 # Имена репозиториев заказов из первой колонки orders.md
 spisok_zakazov() {
