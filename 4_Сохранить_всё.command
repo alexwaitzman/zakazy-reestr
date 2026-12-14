@@ -11,4 +11,4 @@ for d in zakazy-reestr $(spisok_zakazov); do
     git pull -q --rebase --autostash && git push -q 2>/dev/null && echo "✓ $d" || echo "✗ $d: не отправился, спросите Claude в этой папке"
   )
 done
-pauza
+[ "$1" = "--tiho" ] || pauza

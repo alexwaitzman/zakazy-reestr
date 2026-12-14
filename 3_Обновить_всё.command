@@ -10,4 +10,4 @@ for r in $(spisok_zakazov); do
     gh repo clone "$OWNER/$r" >/dev/null 2>&1 && echo "+ $r (скачан впервые)" || echo "✗ $r: не скачался"
   fi
 done
-pauza
+[ "$1" = "--tiho" ] || pauza
