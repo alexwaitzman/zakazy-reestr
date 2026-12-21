@@ -18,6 +18,13 @@ fi
 command -v claude >/dev/null 2>&1 || [ -x "$HOME/.local/bin/claude" ] || [ -x "$HOME/.claude/local/claude" ] \
   || echo "Внимание: команда claude не найдена. Помощник будет скачивать заказы, но бриф не заполнит."
 
+# уже существующие заказы помощник заполнять не будет: только новые
+mkdir -p "$NEW/.pomoshnik"
+for d in "$NEW"/*/; do
+  n=$(basename "$d")
+  case "$n" in zakazy-reestr|zakaz-shablon) continue;; esac
+  [ -d "$d/.git" ] && touch "$NEW/.pomoshnik/$n.nachat"
+done
 chmod +x "$NEW/zakazy-reestr/"*.command "$NEW/zakazy-reestr/avtopomoshnik.sh" 2>/dev/null
 PLIST="$HOME/Library/LaunchAgents/com.klikstar.zakazy.plist"
 mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
