@@ -11,3 +11,4 @@
 | itamar-ben-ari | Itamar Ben Ari | Система автоучета платежей клиентов https://claude.ai/code/project/chan_011Au3ok | Алекс | бриф |  | 2000 | нет | | |
 | dafna-shwartz | Dafna Shwartz | автоматизация переписки с клиентами и google-календаря | Алекс | бриф |  |  | нет | | |
 | noam-peer | Noam Peer | Нужно обучение AI | Алекс | бриф |  | 3000 | нет | | |
+| dorit-meyr | Дорит Мейр | Лендинг+Реклама | Алекс | бриф | 2026-12-22 | 3100 | нет | | |
