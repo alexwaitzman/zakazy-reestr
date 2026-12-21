@@ -30,21 +30,35 @@ for r in $(spisok_zakazov); do
   else
     (cd "$BASE/$r" && git pull -q --rebase --autostash 2>>"$LOG") || log "не обновился $r"
   fi
-  # бриф: один раз на заказ, только если он ещё пустой
-  if [ ! -f "$STATE/$r.nachat" ] && [ -f "$BASE/$r/01_brif/brif.md" ] && grep -q "Заполняется после первого разговора" "$BASE/$r/01_brif/brif.md"; then
-    touch "$STATE/$r.nachat"
+  # бриф: только если он ещё пустой; при неудаче пробуем позже (до 3 попыток)
+  BR="$BASE/$r/01_brif/brif.md"
+  if [ ! -f "$STATE/$r.nachat" ] && [ -f "$BR" ] && grep -q "Заполняется после первого разговора" "$BR"; then
+    tries=$(cat "$STATE/$r.popytki" 2>/dev/null || echo 0)
+    if [ "$tries" -ge 3 ]; then
+      touch "$STATE/$r.nachat"; log "бриф $r: 3 неудачи, больше не пробую. Заполните вручную: «начни» в Claude Code"
+      continue
+    fi
     if [ -z "$CLAUDE_BIN" ]; then log "нет claude: бриф $r не заполнен"; continue; fi
-    log "бриф $r: запускаю Claude"
-    (
+    echo $((tries + 1)) > "$STATE/$r.popytki"
+    log "бриф $r: попытка $((tries + 1)), запускаю Claude"
+    before=$(shasum "$BR" | cut -d' ' -f1)
+    out=$(
       cd "$BASE/$r" || exit 1
-      "$CLAUDE_BIN" -p "Первый запуск заказа: выполни правило «Первый запуск в заказе» из CLAUDE.md. Вопросы к Алексу не задавай, а запиши их в бриф." --permission-mode acceptEdits \
-        --allowedTools "Read" "Write" "Edit" "Glob" "Grep" "Bash(git:*)" "Bash(ls:*)" "Bash(bash .claude/sync.sh:*)" \
-        >> "$LOG" 2>&1 &
+      "$CLAUDE_BIN" -p "Первый запуск заказа. Прочитай CLAUDE.md, 01_brif/brif.md и все файлы в 02_materialy/ (в первую очередь crm-istoriya.md, если он есть). Заполни по ним 01_brif/brif.md и разделы «Клиент», «Договорённости», «Тон и стиль» в CLAUDE.md. Факты только из материалов, чего нет, запиши в бриф как вопрос к клиенту. Составь план потоков в задачи.md. Вопросы к Алексу не задавай." --permission-mode acceptEdits \
+        --allowedTools "Read" "Write" "Edit" "Glob" "Grep" "Bash(git:*)" "Bash(ls:*)" "Bash(bash .claude/sync.sh:*)" 2>&1 &
       pid=$!
       ( sleep 900; kill "$pid" 2>/dev/null ) & killer=$!
-      wait "$pid"; kill "$killer" 2>/dev/null
+      wait "$pid"; code=$?; kill "$killer" 2>/dev/null
+      exit $code
     )
-    # страховка: сохранить результат, если хук Stop не отправил
+    code=$?
+    echo "$out" | tail -20 >> "$LOG"
+    after=$(shasum "$BR" | cut -d' ' -f1)
+    if [ "$code" -ne 0 ] || [ "$before" = "$after" ]; then
+      log "бриф $r НЕ заполнен (код $code). Если в выводе просьба войти, выполните в Терминале: claude auth login"
+      continue
+    fi
+    touch "$STATE/$r.nachat"
     (cd "$BASE/$r" && git add -A && { git diff --cached --quiet || git commit -q -m "Бриф заполнен автоматически" ; } && git pull -q --rebase --autostash && git push -q) 2>>"$LOG"
     osascript -e "display notification \"Бриф заказа $r заполнен. Проверьте.\" with title \"Заказы\"" 2>/dev/null
     log "бриф $r готов"
