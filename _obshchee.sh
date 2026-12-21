@@ -1,6 +1,7 @@
 #!/bin/bash
 # Общие настройки для скриптов. Папка со всеми заказами на каждом Маке:
-BASE="$HOME/Documents/Меркурий/Заказы"
+BASE="$HOME/Заказы"
+[ -d "$BASE/zakazy-reestr" ] || { [ -d "$HOME/Documents/Меркурий/Заказы/zakazy-reestr" ] && BASE="$HOME/Documents/Меркурий/Заказы"; }
 OWNER="alexwaitzman"
 TEMPLATE="zakaz-shablon"
 REESTR="$BASE/zakazy-reestr"

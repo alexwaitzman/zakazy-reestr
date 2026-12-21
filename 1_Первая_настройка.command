@@ -2,7 +2,8 @@
 # Запускается один раз на каждом Маке. Двойной щелчок в Finder.
 # Файл самостоятельный: его можно запустить до того, как реестр скачан.
 # Общие настройки для скриптов. Папка со всеми заказами на каждом Маке:
-BASE="$HOME/Documents/Меркурий/Заказы"
+BASE="$HOME/Заказы"
+[ -d "$BASE/zakazy-reestr" ] || { [ -d "$HOME/Documents/Меркурий/Заказы/zakazy-reestr" ] && BASE="$HOME/Documents/Меркурий/Заказы"; }
 OWNER="alexwaitzman"
 TEMPLATE="zakaz-shablon"
 REESTR="$BASE/zakazy-reestr"
