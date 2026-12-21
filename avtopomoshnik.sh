@@ -32,10 +32,15 @@ for r in $(spisok_zakazov); do
   fi
   # бриф: только если он ещё пустой; при неудаче пробуем позже (до 3 попыток)
   BR="$BASE/$r/01_brif/brif.md"
-  if [ ! -f "$STATE/$r.nachat" ] && [ -f "$BR" ] && grep -q "Заполняется после первого разговора" "$BR"; then
+  HIST="$BASE/$r/02_materialy/crm-istoriya.md"
+  curh="-"; [ -f "$HIST" ] && curh=$(shasum "$HIST" | cut -d' ' -f1)
+  seen="-"; [ -f "$STATE/$r.nachat" ] && { seen=$(cat "$STATE/$r.nachat"); [ -n "$seen" ] || seen="-"; }
+  # бриф заполняем, если он пуст/помечен и материалы CRM новые для помощника (или заказ ещё не обрабатывался)
+  if { [ ! -f "$STATE/$r.nachat" ] || [ "$seen" != "$curh" ]; } && [ -f "$BR" ] && grep -q "Заполняется после первого разговора" "$BR"; then
+    [ "$seen" != "$curh" ] && rm -f "$STATE/$r.popytki"
     tries=$(cat "$STATE/$r.popytki" 2>/dev/null || echo 0)
     if [ "$tries" -ge 3 ]; then
-      touch "$STATE/$r.nachat"; log "бриф $r: 3 неудачи, больше не пробую. Заполните вручную: «начни» в Claude Code"
+      echo "$curh" > "$STATE/$r.nachat"; log "бриф $r: 3 неудачи, больше не пробую. Заполните вручную: «начни» в Claude Code"
       continue
     fi
     if [ -z "$CLAUDE_BIN" ]; then log "нет claude: бриф $r не заполнен"; continue; fi
@@ -58,7 +63,7 @@ for r in $(spisok_zakazov); do
       log "бриф $r НЕ заполнен (код $code). Если в выводе просьба войти, выполните в Терминале: claude auth login"
       continue
     fi
-    touch "$STATE/$r.nachat"
+    echo "$curh" > "$STATE/$r.nachat"
     (cd "$BASE/$r" && git add -A && { git diff --cached --quiet || git commit -q -m "Бриф заполнен автоматически" ; } && git pull -q --rebase --autostash && git push -q) 2>>"$LOG"
     osascript -e "display notification \"Бриф заказа $r заполнен. Проверьте.\" with title \"Заказы\"" 2>/dev/null
     log "бриф $r готов"
