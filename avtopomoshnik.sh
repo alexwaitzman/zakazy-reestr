@@ -32,6 +32,8 @@ for r in $(spisok_zakazov); do
   fi
   # бриф: только если он ещё пустой; при неудаче пробуем позже (до 3 попыток)
   BR="$BASE/$r/01_brif/brif.md"
+  # на втором Маке брифы не заполняем (чтобы два Мака не делали одно и то же)
+  [ -f "$STATE/BRIEF_OFF" ] && continue
   HIST="$BASE/$r/02_materialy/crm-istoriya.md"
   curh="-"; [ -f "$HIST" ] && curh=$(shasum "$HIST" | cut -d' ' -f1)
   seen="-"; [ -f "$STATE/$r.nachat" ] && { seen=$(cat "$STATE/$r.nachat"); [ -n "$seen" ] || seen="-"; }

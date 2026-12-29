@@ -25,6 +25,11 @@ for d in "$NEW"/*/; do
   case "$n" in zakazy-reestr|zakaz-shablon) continue;; esac
   [ -d "$d/.git" ] && touch "$NEW/.pomoshnik/$n.nachat"
 done
+# брифы должен заполнять только ОДИН Мак, иначе два помощника будут делать одну работу
+mkdir -p "$NEW/.pomoshnik"
+echo "Заполнять брифы новых заказов на ЭТОМ Маке? Да: основной компьютер. Нет: второй компьютер, он будет только скачивать заказы."
+read -r -p "Заполнять брифы здесь? [Д/н]: " ANS
+case "$ANS" in n|N|н|Н|нет|Нет) touch "$NEW/.pomoshnik/BRIEF_OFF"; echo "✓ Этот Мак только скачивает заказы";; *) rm -f "$NEW/.pomoshnik/BRIEF_OFF"; echo "✓ Этот Мак заполняет брифы";; esac
 chmod +x "$NEW/zakazy-reestr/"*.command "$NEW/zakazy-reestr/avtopomoshnik.sh" 2>/dev/null
 PLIST="$HOME/Library/LaunchAgents/com.klikstar.zakazy.plist"
 mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
